@@ -1,7 +1,7 @@
 ﻿'use client';
 import React, { useState, useEffect } from 'react';
 import { createClient } from '@supabase/supabase-js';
-import { SidebarShell } from '@/components/SidebarShell';
+
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
 
@@ -68,7 +68,7 @@ export default function HealthRecordsMohPage() {
 
   const handleExportCsv = () => {
     const rows = [['Diagnosis / Indicator', 'Count / Value']];
-    if (mohTab === '705') topDx.forEach(([dx, cnt]) => rows.push([`"${dx.replace(/"/g, '""')}"`, String(cnt)]));
+    if (mohTab === '705') topDx.forEach(([dx, cnt]) => rows.push([`"${dx.replace(/"/g, '""')}"`, String(cnt)]);
     else if (mohTab === '717') {
       rows.push(['Total Visits', String(filtered.length)], ['Cash & M-Pesa Revenue (KES)', String(cashRev)], ['SHA & Insurance Claims (KES)', String(shaRev)], ['Total Revenue (KES)', String(cashRev + shaRev)]);
     } else {
@@ -102,40 +102,40 @@ export default function HealthRecordsMohPage() {
     ['Active Ward Admissions', admittedCnt + ' (' + dischargedCnt + ' Discharged)', '#b45309', '#fffbeb'],
   ];
 
-  return h(SidebarShell, null, h('div', { style: { padding: '16px', maxWidth: '1400px', margin: '0 auto', fontFamily: 'Segoe UI, Arial, sans-serif' } },
+  return  h('div', { style: { padding: '16px', maxWidth: '1400px', margin: '0 auto', fontFamily: 'Segoe UI, Arial, sans-serif' } },
     h('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '14px' } },
       h('div', null,
-        h('h1', { style: { fontSize: '19px', fontWeight: 800, color: '#14532d', margin: 0 } }, 'Health Records & Official MOH Reporting'),
-        h('div', { style: { fontSize: '12px', color: '#475569' } }, 'Mwingi Specialist Hospital • DHIS2 / KHIS Export Suite')
+        h('h1', { style: { fontSize: '24px', fontWeight: 800, color: '#14532d', margin: 0 } }, 'Health Records & Official MOH Reporting'),
+        h('div', { style: { fontSize: '18px', color: '#475569' } }, 'Mwingi Specialist Hospital • DHIS2 / KHIS Export Suite')
       ),
       h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px' } },
-        h('button', { type: 'button', onClick: () => window.print(), style: { backgroundColor: '#14532d', color: '#fff', border: 'none', padding: '8px 13px', borderRadius: '7px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' } }, 'Print / Save PDF'),
-        h('button', { type: 'button', onClick: handleExportWord, style: { backgroundColor: '#1d4ed8', color: '#fff', border: 'none', padding: '8px 13px', borderRadius: '7px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' } }, 'Export Word (.doc)'),
-        h('button', { type: 'button', onClick: handleExportCsv, style: { backgroundColor: '#d97706', color: '#fff', border: 'none', padding: '8px 13px', borderRadius: '7px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' } }, 'Export Excel / CSV')
+        h('button', { type: 'button', onClick: () => window.print(), style: { backgroundColor: '#14532d', color: '#fff', border: 'none', padding: '8px 13px', borderRadius: '7px', fontSize: '18px', fontWeight: 700, cursor: 'pointer' } }, 'Print / Save PDF'),
+        h('button', { type: 'button', onClick: handleExportWord, style: { backgroundColor: '#1d4ed8', color: '#fff', border: 'none', padding: '8px 13px', borderRadius: '7px', fontSize: '18px', fontWeight: 700, cursor: 'pointer' } }, 'Export Word (.doc)'),
+        h('button', { type: 'button', onClick: handleExportCsv, style: { backgroundColor: '#d97706', color: '#fff', border: 'none', padding: '8px 13px', borderRadius: '7px', fontSize: '18px', fontWeight: 700, cursor: 'pointer' } }, 'Export Excel / CSV')
       )
     ),
 
     h('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '8px', marginBottom: '12px' } },
       h('div', { style: { display: 'flex', gap: '6px' } },
         [['705', 'MOH 705A/B Morbidity'], ['717', 'MOH 717 Workload & Revenue'], ['711', 'MOH 711 Integrated Summary']].map(([k, lbl]: any) =>
-          h('button', { key: k, type: 'button', onClick: () => setMohTab(k), style: { padding: '7px 12px', borderRadius: '7px', border: '1px solid #cbd5e1', fontSize: '12px', fontWeight: 700, cursor: 'pointer', backgroundColor: mohTab === k ? '#14532d' : '#fff', color: mohTab === k ? '#fff' : '#1e293b' } }, lbl)
+          h('button', { key: k, type: 'button', onClick: () => setMohTab(k), style: { padding: '7px 12px', borderRadius: '7px', border: '1px solid #cbd5e1', fontSize: '18px', fontWeight: 700, cursor: 'pointer', backgroundColor: mohTab === k ? '#14532d' : '#fff', color: mohTab === k ? '#fff' : '#1e293b' } }, lbl)
         )
       ),
       h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' } },
-        h('select', { value: period, onChange: (e: any) => setPeriod(e.target.value), style: { padding: '6px 10px', borderRadius: '7px', border: '1px solid #cbd5e1', fontSize: '12px' } },
+        h('select', { value: period, onChange: (e: any) => setPeriod(e.target.value), style: { padding: '6px 10px', borderRadius: '7px', border: '1px solid #cbd5e1', fontSize: '18px' } },
           h('option', { value: 'all' }, 'All Time'),
           h('option', { value: 'today' }, 'Today'),
           h('option', { value: 'month' }, 'This Month'),
           h('option', { value: 'custom' }, 'Custom Date Range')
         ),
-        period === 'custom' && h('input', { type: 'date', value: fromDate, onChange: (e: any) => setFromDate(e.target.value), style: { padding: '5px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px' } }),
-        period === 'custom' && h('input', { type: 'date', value: toDate, onChange: (e: any) => setToDate(e.target.value), style: { padding: '5px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px' } })
+        period === 'custom' && h('input', { type: 'date', value: fromDate, onChange: (e: any) => setFromDate(e.target.value), style: { padding: '5px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '18px' } }),
+        period === 'custom' && h('input', { type: 'date', value: toDate, onChange: (e: any) => setToDate(e.target.value), style: { padding: '5px 8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '18px' } })
       )
     ),
     h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '10px', marginBottom: '14px' } },
       kpis.map(([title, val, col, bg]: any) => h('div', { key: title, style: { backgroundColor: bg, border: '1px solid #e2e8f0', borderRadius: '10px', padding: '12px' } },
-        h('div', { style: { fontSize: '11px', fontWeight: 700, color: '#64748b' } }, title),
-        h('div', { style: { fontSize: '19px', fontWeight: 800, color: col, marginTop: '4px' } }, val)
+        h('div', { style: { fontSize: '14px', fontWeight: 700, color: '#64748b' } }, title),
+        h('div', { style: { fontSize: '24px', fontWeight: 800, color: col, marginTop: '4px' } }, val)
       ))
     ),
     h('div', { style: { backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px' } },
@@ -143,15 +143,15 @@ export default function HealthRecordsMohPage() {
         mohTab === '705' ? 'MOH 705 Outpatient & Inpatient Disease Surveillance (WHO ICD 11)' : mohTab === '717' ? 'MOH 717 Monthly Service Workload & Revenue Summary' : 'MOH 711 Integrated Facility Summary'
       ),
       mohTab === '705'
-        ? (topDx.length === 0 ? h('div', { style: { color: '#94a3b8', fontSize: '12px' } }, 'No confirmed diagnoses recorded for selected period.')
-          : h('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: '12px' } },
+        ? (topDx.length === 0 ? h('div', { style: { color: '#94a3b8', fontSize: '18px' } }, 'No confirmed diagnoses recorded for selected period.')
+          : h('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: '18px' } },
               h('thead', null, h('tr', { style: { backgroundColor: '#f8fafc', textAlign: 'left', borderBottom: '1px solid #e2e8f0' } }, ['WHO ICD 11 Diagnosis', 'Total Cases'].map((hd) => h('th', { key: hd, style: { padding: '8px' } }, hd)))),
               h('tbody', null, topDx.map(([dx, cnt]) => h('tr', { key: dx, style: { borderBottom: '1px solid #f1f5f9' } },
                 h('td', { style: { padding: '8px', fontWeight: 700 } }, dx),
                 h('td', { style: { padding: '8px', fontWeight: 800, color: '#047857' } }, cnt)
               )))
             ))
-        : h('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: '12px' } },
+        : h('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: '18px' } },
             h('thead', null, h('tr', { style: { backgroundColor: '#f8fafc', textAlign: 'left', borderBottom: '1px solid #e2e8f0' } }, ['MOH Indicator', 'Figure'].map((hd) => h('th', { key: hd, style: { padding: '8px' } }, hd)))),
             h('tbody', null, (mohTab === '717'
               ? [['Total Patient Visits', filtered.length], ['Completed & Discharged Visits', completed.length], ['Cash & M-Pesa Revenue', 'KES ' + cashRev.toLocaleString()], ['SHA & Insurance Claims', 'KES ' + shaRev.toLocaleString()], ['Combined Gross Revenue', 'KES ' + (cashRev + shaRev).toLocaleString()]]
@@ -162,6 +162,7 @@ export default function HealthRecordsMohPage() {
             )))
           )
     )
-  ));
+  );
 }
+
 
