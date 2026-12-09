@@ -43,7 +43,7 @@ export default function HospitalAccountingLedgerPage() {
 
   const exportLedgerCsv = () => {
     const rows = [['Settled Date', 'Queued Date', 'Patient Name', 'Department', 'Payment Mode', 'Amount (KES)']];
-    ledgerRows.forEach((v) => rows.push([getEffectiveDate(v), (v.created_at || '').slice(0, 10), `"${(v.patient_name || '').replace(/"/g, '""')}"`, v.ward_name ? 'Inpatient' : 'Outpatient', v.payment_mode || 'Cash', String(v.total_amount || 0)]);
+    ledgerRows.forEach((v) => rows.push([getEffectiveDate(v), (v.created_at || '').slice(0, 10), `"${(v.patient_name || '').replace(/"/g, '""')}"`, v.ward_name ? 'Inpatient' : 'Outpatient', v.payment_mode || 'Cash', String(v.total_amount || 0)]));
     const blob = new Blob([rows.map((r) => r.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

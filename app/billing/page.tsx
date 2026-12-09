@@ -110,7 +110,7 @@ export default function CashierPatientBillsPage() {
                 h('div', { style: { display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '20px' } },
                   h('span', null, v.patient_name),
                   h('span', { style: { fontSize: '20px', padding: '2px 6px', borderRadius: '5px', backgroundColor: ipd ? '#fef3c7' : '#e0f2fe', color: ipd ? '#92400e' : '#075985' } }, ipd ? 'INPATIENT' : 'OUTPATIENT')
-                ),
+              ));
                 h('div', { style: { fontSize: '14px', color: '#475569', marginTop: '3px' } }, `Queued: ${qDate} • Status: ${(v.status || '').toUpperCase()}`),
                 h('div', { style: { fontSize: '18px', fontWeight: 800, color: '#047857', marginTop: '3px' } }, `Bill: KES ${Number(v.total_amount || 0).toLocaleString()} (${v.payment_mode || 'Cash'})`)
               );
