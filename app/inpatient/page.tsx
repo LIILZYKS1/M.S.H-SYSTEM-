@@ -1,6 +1,7 @@
 ﻿'use client';
 import React, { useState, useEffect } from 'react';
 import { createClient } from '@supabase/supabase-js';
+import { SidebarShell } from '@/components/SidebarShell';
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
 
@@ -369,7 +370,7 @@ export default function SmartInpatientAdmissions() {
 
   const navTabs: Array<[any, string]> = [['admissions', `Admitted (${admitted.length})`], ['board', `Ward & Bed Board (${admitted.length}/${totalBeds})`], ['requests', `Requests (${requests.length})`], ['create', '+ Admit Patient']];
 
-  return h('div', { className: 'p-4 md:p-6 max-w-7xl mx-auto space-y-5' },
+  return h(SidebarShell, null, h('div', { className: 'p-4 md:p-6 max-w-7xl mx-auto space-y-5' },
     h('div', { className: 'flex flex-wrap justify-between items-center gap-3 bg-gradient-to-r from-emerald-950 to-emerald-800 text-white p-5 rounded-2xl shadow' },
       h('div', null,
         h('h1', { className: 'text-xl font-bold' }, 'Inpatient Admissions & Ward Cardex'),
@@ -388,7 +389,8 @@ export default function SmartInpatientAdmissions() {
     tab === 'requests' && renderRequests(),
     tab === 'create' && renderCreate(),
     renderCardexModal()
-  );
+  ));
 }
+
 
 

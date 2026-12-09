@@ -1,6 +1,7 @@
 ﻿'use client';
 import React, { useState, useEffect } from 'react';
 import { createClient } from '@supabase/supabase-js';
+import { SidebarShell } from '@/components/SidebarShell';
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
 
@@ -101,7 +102,7 @@ export default function HealthRecordsMohPage() {
     ['Active Ward Admissions', admittedCnt + ' (' + dischargedCnt + ' Discharged)', '#b45309', '#fffbeb'],
   ];
 
-  return h('div', { style: { padding: '16px', maxWidth: '1400px', margin: '0 auto', fontFamily: 'Segoe UI, Arial, sans-serif' } },
+  return h(SidebarShell, null, h('div', { style: { padding: '16px', maxWidth: '1400px', margin: '0 auto', fontFamily: 'Segoe UI, Arial, sans-serif' } },
     h('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '14px' } },
       h('div', null,
         h('h1', { style: { fontSize: '19px', fontWeight: 800, color: '#14532d', margin: 0 } }, 'Health Records & Official MOH Reporting'),
@@ -161,5 +162,6 @@ export default function HealthRecordsMohPage() {
             )))
           )
     )
-  );
+  ));
 }
+
