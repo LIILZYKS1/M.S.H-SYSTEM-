@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
@@ -52,11 +52,6 @@ export default function MshHorizontalLogin() {
             <div>
               <div style={{ display: 'inline-block', backgroundColor: '#f97316', fontSize: 11, fontWeight: 800, padding: '4px 12px', borderRadius: 6, marginBottom: 10 }}>STAFF WORKSPACE ACCESS</div>
               <h1 style={{ margin: 0, fontSize: 52, fontWeight: 900, letterSpacing: '0.1em', color: '#ffffff' }}>KARIBU</h1>
-            </div>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              {['Outpatient & Triage', 'SHA / M-Pesa Billing', 'Lab & Radiology', 'KRA eTIMS Ready'].map(x => (
-                <span key={x} style={{ fontSize: 12, fontWeight: 700, padding: '7px 12px', borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.12)', border: '1px solid rgba(254,215,170,0.3)', color: '#fff7ed' }}>✓ {x}</span>
-              ))}
             </div>
           </div>
           <form onSubmit={handleLogin}>
