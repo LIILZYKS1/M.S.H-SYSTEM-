@@ -20,7 +20,8 @@ const NAV_ITEMS = [
   { name: 'Discharge & Reports', href: '/discharge', icon: '📄' },
   { name: 'Ambulance Dispatch', href: '/ambulance', icon: '🚑' },
   { name: 'Stock Acquisition', href: '/stock', icon: '📦' },
-  { name: 'Accounts & Cashier', href: '/accounts', icon: '💳' },
+  { name: 'Cashier & Patient Bills', href: '/billing', icon: '🧾' },
+  { name: 'Accounting & Ledger', href: '/accounts', icon: '📊' },
   { name: 'KRA eTIMS Invoicing', href: '/etims', icon: '🧾' },
 ];
 
@@ -94,7 +95,7 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
     if (r.includes('lab')) return ['/queue', '/lab', '/stock'];
     if (r.includes('radio') || r.includes('imaging')) return ['/queue', '/radiology', '/stock'];
     if (r.includes('pharm')) return ['/queue', '/pharmacy', '/stock'];
-    if (r.includes('cash') || r.includes('account') || r.includes('bill')) return ['/queue', '/accounts', '/etims', '/records', '/discharge'];
+    if (r.includes('cash') || r.includes('account') || r.includes('bill')) return ['/queue', '/billing', '/accounts', '/etims', '/records', '/discharge'];
     return ['/staff', '/queue', '/records', '/discharge', '/ambulance'];
   })();
   const roleNav = NAV_ITEMS.filter((d) => allowedHrefs.includes(d.href));
@@ -309,5 +310,6 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
   );
 }
 export default SidebarShell;
+
 
 

@@ -2,85 +2,107 @@
 import React, { useState, useEffect } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { SidebarShell } from '@/components/SidebarShell';
+
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
-export default function CashierAccountsPage() {
-  const [queue, setQueue] = useState<any[]>([]);
-  const [selected, setSelected] = useState<any | null>(null);
-  const [payMethod, setPayMethod] = useState('M-Pesa');
-  const [mpesaRef, setMpesaRef] = useState('');
-  const [discount, setDiscount] = useState(0);
-  const [loading, setLoading] = useState(false);
 
-  const loadBills = async () => {
-    const { data } = await supabase.from('hospital_visits').select('*').in('status', ['accounts', 'discharge', 'discharged', 'admitted']).order('created_at', { ascending: true });
-    if (data) setQueue(data.filter((v: any) => v.status !== 'admitted' || Number(v.total_amount || 0) > 0));
-  };
-  useEffect(() => { loadBills(); }, []);
+export default function HospitalAccountingLedgerPage() {
+  const [visits, setVisits] = useState<any[]>([]);
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const [modeFilter, setModeFilter] = useState('ALL');
 
-  const items = selected && Array.isArray(selected.itemized_bill) && selected.itemized_bill.length > 0
-    ? selected.itemized_bill
-    : selected ? [{ dept: 'Hospital Services', item: 'Consolidated Clinical & Consultation Bill', qty: 1, price: Number(selected.total_amount || 0) }] : [];
-  const gross = Number(selected?.total_amount || 0);
-  const netPayable = Math.max(0, gross - Number(discount || 0));
+  useEffect(() => {
+    supabase.from('hospital_visits').select('*').order('created_at', { ascending: false }).limit(500).then(({ data }) => {
+      if (data) setVisits(data);
+    });
+  }, []);
 
-  const settleBill = async (e: any) => {
-    e.preventDefault();
-    if (!selected) return;
-    setLoading(true);
-    const { error } = await supabase.from('hospital_visits').update({
-      payment_mode: payMethod + (mpesaRef.trim() ? ' (' + mpesaRef.trim().toUpperCase() + ')' : ''),
-      total_amount: netPayable, status: 'completed',
-    }).eq('id', selected.id);
-    setLoading(false);
-    if (!error) { alert('Payment of KES ' + netPayable.toLocaleString() + ' confirmed! Patient automatically checked out.'); setSelected(null); setMpesaRef(''); setDiscount(0); loadBills(); }
-    else { alert(error.message); }
+  const getEffectiveDate = (v: any) => {
+    const m = (v.nursing_notes || '').match(/SETTLED_DATE:(\d{4}-\d{2}-\d{2})/);
+    return m ? m[1] : (v.created_at || '').slice(0, 10);
   };
 
-  return React.createElement(SidebarShell, null, React.createElement('div', { style: { padding: '12px 16px', maxWidth: '1440px', margin: '0 auto' } },
-    React.createElement('h1', { style: { fontSize: '18px', fontWeight: 800, marginBottom: '10px' } }, 'Accounts, Itemized Cashier & Auto Check-Out (' + queue.length + ' Bills)'),
-    React.createElement('div', { style: { display: 'grid', gridTemplateColumns: selected ? '300px 1fr' : '1fr', gap: '12px' } },
-      React.createElement('div', { style: { backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '12px' } },
-        queue.length === 0 ? React.createElement('div', { style: { color: '#94a3b8', fontSize: '12px' } }, 'No pending bills at cashier.')
-        : queue.map((v) => React.createElement('div', { key: v.id, onClick: () => { setSelected(v); setPayMethod(v.payment_mode || 'M-Pesa'); }, style: { padding: '9px', borderRadius: '7px', cursor: 'pointer', marginBottom: '6px', border: selected?.id === v.id ? '2px solid #047857' : '1px solid #e2e8f0', backgroundColor: selected?.id === v.id ? '#ecfdf5' : '#f8fafc' } },
-            React.createElement('div', { style: { fontWeight: 700, fontSize: '12px' } }, v.patient_name),
-            React.createElement('div', { style: { fontSize: '11px', color: '#047857', fontWeight: 800 } }, 'Bill: KES ' + Number(v.total_amount || 0).toLocaleString() + ' • ' + (v.payment_mode || 'Cash'))
-          ))
+  const settled = visits.filter((v) => v.status === 'completed' || (v.nursing_notes || '').includes('SETTLED_DATE:'));
+  const pendingReceivables = visits.filter((v) => v.status !== 'completed' && !(v.nursing_notes || '').includes('SETTLED_DATE:') && Number(v.total_amount || 0) > 0);
+
+  const ledgerRows = settled.filter((v) => {
+    const d = getEffectiveDate(v);
+    if (fromDate && d < fromDate) return false;
+    if (toDate && d > toDate) return false;
+    if (modeFilter !== 'ALL' && !(v.payment_mode || '').toLowerCase().includes(modeFilter.toLowerCase())) return false;
+    return true;
+  });
+
+  const sumBy = (kw: string) => ledgerRows.filter((v) => (v.payment_mode || '').toLowerCase().includes(kw)).reduce((s, v) => s + Number(v.total_amount || 0), 0);
+  const totalCollected = ledgerRows.reduce((s, v) => s + Number(v.total_amount || 0), 0);
+  const mpesaTotal = sumBy('mpesa') + sumBy('m-pesa');
+  const cashTotal = sumBy('cash');
+  const shaTotal = sumBy('sha') + sumBy('nhif') + sumBy('insurance') + sumBy('credit');
+  const unbilledTotal = pendingReceivables.reduce((s, v) => s + Number(v.total_amount || 0), 0);
+
+
+  const exportLedgerCsv = () => {
+    const rows = [['Settled Date', 'Queued Date', 'Patient Name', 'Department', 'Payment Mode', 'Amount (KES)']];
+    ledgerRows.forEach((v) => rows.push([getEffectiveDate(v), (v.created_at || '').slice(0, 10), `"${(v.patient_name || '').replace(/"/g, '""')}"`, v.ward_name ? 'Inpatient' : 'Outpatient', v.payment_mode || 'Cash', String(v.total_amount || 0)]));
+    const blob = new Blob([rows.map((r) => r.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'MSH_Accounting_Ledger.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  };
+
+  const h = React.createElement;
+  const cards = [
+    ['Total Settled Revenue', 'KES ' + totalCollected.toLocaleString(), '#047857', '#ecfdf5'],
+    ['M-Pesa Collections', 'KES ' + mpesaTotal.toLocaleString(), '#0369a1', '#f0f9ff'],
+    ['Cash Collections', 'KES ' + cashTotal.toLocaleString(), '#14532d', '#f0fdf4'],
+    ['SHA / Insurance Claims', 'KES ' + shaTotal.toLocaleString(), '#7c2d12', '#fff7ed'],
+    ['Unsettled Bills (OPD + IPD)', 'KES ' + unbilledTotal.toLocaleString(), '#991b1b', '#fef2f2'],
+  ];
+
+  return h(SidebarShell, null,
+    h('div', { style: { padding: '14px 16px', maxWidth: '1440px', margin: '0 auto', fontFamily: 'Segoe UI, Arial, sans-serif' } },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '12px' } },
+        h('div', null,
+          h('h1', { style: { fontSize: '19px', fontWeight: 800, color: '#14532d', margin: 0 } }, 'Hospital Accounting & Financial Ledger'),
+          h('div', { style: { fontSize: '12px', color: '#475569' } }, 'Back-Office Revenue Reconciliation • Backdated Discharge Ledger • Unsettled Receivables')
+        ),
+        h('div', { style: { display: 'flex', gap: '8px' } },
+          h('button', { type: 'button', onClick: () => window.print(), style: { backgroundColor: '#14532d', color: '#fff', border: 'none', padding: '8px 13px', borderRadius: '7px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' } }, 'Print Statement'),
+          h('button', { type: 'button', onClick: exportLedgerCsv, style: { backgroundColor: '#d97706', color: '#fff', border: 'none', padding: '8px 13px', borderRadius: '7px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' } }, 'Export Ledger CSV')
+        )
       ),
-      selected && React.createElement('form', { onSubmit: settleBill, style: { backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '16px' } },
-        React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', borderBottom: '2px solid #0f172a', paddingBottom: '8px', marginBottom: '10px' } },
-          React.createElement('div', null,
-            React.createElement('strong', { style: { fontSize: '15px' } }, 'MWINGI SPECIALIST HOSPITAL — ITEMIZED INVOICE'),
-            React.createElement('div', { style: { fontSize: '11px', color: '#475569' } }, 'Patient: ' + selected.patient_name + ' • No: ' + (selected.patient_no || selected.id.slice(0, 8)))
-          ),
-          React.createElement('button', { type: 'button', onClick: () => window.print(), style: { backgroundColor: '#1e293b', color: '#fff', padding: '6px 12px', borderRadius: '6px', fontSize: '11px', fontWeight: 700 } }, '🖨️ Print Receipt')
-        ),
-        React.createElement('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: '12px', marginBottom: '10px' } },
-          React.createElement('thead', null, React.createElement('tr', { style: { backgroundColor: '#f1f5f9', textAlign: 'left' } },
-            ['Department', 'Service / Drug Description', 'Qty', 'Amount (KES)'].map((h) => React.createElement('th', { key: h, style: { padding: '6px 8px' } }, h))
-          )),
-          React.createElement('tbody', null, items.map((it: any, i: number) => React.createElement('tr', { key: i, style: { borderBottom: '1px solid #e2e8f0' } },
-            React.createElement('td', { style: { padding: '6px 8px', fontWeight: 700, color: '#0369a1' } }, it.dept),
-            React.createElement('td', { style: { padding: '6px 8px' } }, it.item),
-            React.createElement('td', { style: { padding: '6px 8px' } }, it.qty),
-            React.createElement('td', { style: { padding: '6px 8px', fontWeight: 700 } }, Number(it.price || 0).toLocaleString())
-          )))
-        ),
-        React.createElement('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr 0.8fr auto', gap: '8px', alignItems: 'end', backgroundColor: '#f8fafc', padding: '10px', borderRadius: '8px' } },
-          React.createElement('div', null, React.createElement('label', { style: { fontSize: '11px', fontWeight: 700, display: 'block' } }, 'Payment Mode'),
-            React.createElement('select', { value: payMethod, onChange: (e: any) => setPayMethod(e.target.value), style: { width: '100%', padding: '7px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', fontWeight: 700 } },
-              ['M-Pesa', 'Cash', 'SHA Claim', 'Insurance / Corporate'].map((m) => React.createElement('option', { key: m, value: m }, m))
-            )
-          ),
-          React.createElement('div', null, React.createElement('label', { style: { fontSize: '11px', fontWeight: 700, display: 'block' } }, 'M-Pesa / SHA Ref Code'),
-            React.createElement('input', { placeholder: 'e.g. QWE89RT12', value: mpesaRef, onChange: (e: any) => setMpesaRef(e.target.value), style: { width: '100%', padding: '7px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' } })
-          ),
-          React.createElement('div', null, React.createElement('label', { style: { fontSize: '11px', fontWeight: 700, display: 'block' } }, 'Discount (KES)'),
-            React.createElement('input', { type: 'number', min: 0, value: discount, onChange: (e: any) => setDiscount(Number(e.target.value)), style: { width: '100%', padding: '7px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px', boxSizing: 'border-box' } })
-          ),
-          React.createElement('button', { type: 'submit', disabled: loading, style: { backgroundColor: '#047857', color: '#fff', padding: '8px 16px', borderRadius: '7px', fontSize: '12px', fontWeight: 800 } }, loading ? '...' : '✓ Receive KES ' + netPayable.toLocaleString() + ' & Check Out')
+
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', marginBottom: '12px' } },
+        h('span', { style: { fontSize: '12px', fontWeight: 700 } }, 'Settled Date From:'),
+        h('input', { type: 'date', value: fromDate, onChange: (e: any) => setFromDate(e.target.value), style: { padding: '6px 9px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px' } }),
+        h('span', { style: { fontSize: '12px', fontWeight: 700 } }, 'To:'),
+        h('input', { type: 'date', value: toDate, onChange: (e: any) => setToDate(e.target.value), style: { padding: '6px 9px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px' } }),
+        h('select', { value: modeFilter, onChange: (e: any) => setModeFilter(e.target.value), style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '12px' } },
+          ['ALL', 'M-Pesa', 'Cash', 'SHA', 'Insurance'].map((m) => h('option', { key: m, value: m }, m === 'ALL' ? 'All Payment Modes' : m))
+        )
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px', marginBottom: '14px' } },
+        cards.map(([lbl, val, col, bg]: any) => h('div', { key: lbl, style: { backgroundColor: bg, border: '1px solid #e2e8f0', borderRadius: '10px', padding: '12px' } },
+          h('div', { style: { fontSize: '11px', fontWeight: 700, color: '#64748b' } }, lbl),
+          h('div', { style: { fontSize: '17px', fontWeight: 800, color: col, marginTop: '4px' } }, val)
+        ))
+      ),
+      h('div', { style: { backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px', overflowX: 'auto' } },
+        h('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: '12px' } },
+          h('thead', null, h('tr', { style: { backgroundColor: '#f8fafc', textAlign: 'left', borderBottom: '1px solid #e2e8f0' } }, ['Settled / Backdated', 'Queued Date', 'Patient Name', 'Type', 'Payment Mode', 'Amount (KES)'].map((hd) => h('th', { key: hd, style: { padding: '8px' } }, hd)))),
+          h('tbody', null, ledgerRows.length === 0 ? h('tr', null, h('td', { colSpan: 6, style: { padding: '20px', textAlign: 'center', color: '#94a3b8' } }, 'No settled transactions match filter.'))
+            : ledgerRows.map((v) => h('tr', { key: v.id, style: { borderBottom: '1px solid #f1f5f9' } },
+                h('td', { style: { padding: '8px', fontWeight: 700, color: '#047857' } }, getEffectiveDate(v)),
+                h('td', { style: { padding: '8px', color: '#64748b' } }, (v.created_at || '').slice(0, 10)),
+                h('td', { style: { padding: '8px', fontWeight: 700 } }, v.patient_name),
+                h('td', { style: { padding: '8px' } }, v.ward_name ? 'Inpatient (' + v.ward_name + ')' : 'Outpatient'),
+                h('td', { style: { padding: '8px' } }, v.payment_mode || 'Cash'),
+                h('td', { style: { padding: '8px', fontWeight: 800 } }, Number(v.total_amount || 0).toLocaleString())
+              ))
+          )
         )
       )
     )
-  ));
+  );
 }
-
