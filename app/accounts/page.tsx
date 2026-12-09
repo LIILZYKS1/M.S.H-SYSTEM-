@@ -22,7 +22,7 @@ export default function HospitalAccountingLedgerPage() {
     return m ? m[1] : (v.created_at || '').slice(0, 10);
   };
 
-  const settled = visits.filter((v) => v.status === 'completed' || (v.nursing_notes || '').includes('SETTLED_DATE:');
+  const settled = visits.filter((v) => v.status === 'completed' || (v.nursing_notes || '').includes('SETTLED_DATE:'));
   const pendingReceivables = visits.filter((v) => v.status !== 'completed' && !(v.nursing_notes || '').includes('SETTLED_DATE:') && Number(v.total_amount || 0) > 0);
 
   const ledgerRows = settled.filter((v) => {
@@ -106,7 +106,4 @@ export default function HospitalAccountingLedgerPage() {
     )
   );
 }
-
-
-
 

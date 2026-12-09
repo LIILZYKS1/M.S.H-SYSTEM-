@@ -68,7 +68,7 @@ export default function HealthRecordsMohPage() {
 
   const handleExportCsv = () => {
     const rows = [['Diagnosis / Indicator', 'Count / Value']];
-    if (mohTab === '705') topDx.forEach(([dx, cnt]) => rows.push([`"${dx.replace(/"/g, '""')}"`, String(cnt)]);
+    if (mohTab === '705') topDx.forEach(([dx, cnt]) => rows.push([`"${dx.replace(/"/g, '""')}"`, String(cnt)]));
     else if (mohTab === '717') {
       rows.push(['Total Visits', String(filtered.length)], ['Cash & M-Pesa Revenue (KES)', String(cashRev)], ['SHA & Insurance Claims (KES)', String(shaRev)], ['Total Revenue (KES)', String(cashRev + shaRev)]);
     } else {
@@ -164,8 +164,5 @@ export default function HealthRecordsMohPage() {
     )
   );
 }
-
-
-
 
 

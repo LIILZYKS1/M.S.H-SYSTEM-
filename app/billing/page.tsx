@@ -13,7 +13,7 @@ export default function CashierPatientBillsPage() {
   const [payMethod, setPayMethod] = useState('M-Pesa');
   const [mpesaRef, setMpesaRef] = useState('');
   const [discount, setDiscount] = useState(0);
-  const [backdate, setBackdate] = useState(() => new Date().toISOString().slice(0, 10);
+  const [backdate, setBackdate] = useState(() => new Date().toISOString().slice(0, 10));
   const [saving, setSaving] = useState(false);
 
   const loadVisits = async () => {
@@ -43,7 +43,7 @@ export default function CashierPatientBillsPage() {
     ? selected.itemized_bill
     : selected ? [{ dept: isInpatient(selected) ? 'Inpatient' : 'Outpatient', item: 'Consultation & Clinical Services', qty: 1, price: Number(selected.total_amount || 0) }] : [];
   const gross = Number(selected?.total_amount || 0);
-  const netPayable = Math.max(0, gross + (-1 * Number(discount || 0);
+  const netPayable = Math.max(0, gross + (-1 * Number(discount || 0)));
 
   const handleFinalizeBill = async (e: any) => {
     e.preventDefault();
@@ -163,7 +163,4 @@ export default function CashierPatientBillsPage() {
     )
   );
 }
-
-
-
 

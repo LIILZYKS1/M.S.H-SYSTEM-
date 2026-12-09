@@ -66,7 +66,7 @@ export default function SmartInpatientAdmissions() {
   const requests = visits.filter((v) => v.status === 'admission_request');
   const wardObj = WARDS.find((w) => w.name === ward) || WARDS[0];
   const trWardObj = WARDS.find((w) => w.name === trWard) || WARDS[0];
-  const occupiedKeys = new Set(admitted.map((a) => `${a.ward_name}|${a.bed_number}`);
+  const occupiedKeys = new Set(admitted.map((a) => `${a.ward_name}|${a.bed_number}`));
   const ptPool = [
     ...patients.map((p) => ({ id: p.id, name: p.full_name, no: p.patient_number, phone: p.phone, gender: p.gender || 'Female', age_gender: 'Adult / ' + (p.gender || 'Female'), residence: p.county_subcounty || 'Mwingi', visitId: null })),
     ...visits.filter((v) => !patients.some((p) => p.full_name?.toLowerCase() === v.patient_name?.toLowerCase())).map((v) => ({ id: v.id, name: v.patient_name, no: v.patient_no || v.id.slice(0, 8), phone: v.patient_phone, gender: v.gender || 'Female', age_gender: v.age_gender || 'Adult', residence: v.residence || 'Mwingi', visitId: v.status === 'admission_request' ? v.id : null })),
@@ -201,7 +201,7 @@ export default function SmartInpatientAdmissions() {
 
   const h = React.createElement;
   const totalBeds = WARDS.reduce((s, w) => s + w.rooms.length * w.beds.length, 0);
-  const filteredAdm = admitted.filter((a) => (!filterWard || a.ward_name === filterWard) && (!filterQ || a.patient_name?.toLowerCase().includes(filterQ.toLowerCase()) || a.admission_no?.toLowerCase().includes(filterQ.toLowerCase();
+  const filteredAdm = admitted.filter((a) => (!filterWard || a.ward_name === filterWard) && (!filterQ || a.patient_name?.toLowerCase().includes(filterQ.toLowerCase()) || a.admission_no?.toLowerCase().includes(filterQ.toLowerCase())));
 
   const renderBoard = () => h('div', { className: 'space-y-4' },
     WARDS.map((w) => h('div', { key: w.name, className: 'bg-white border rounded-xl p-4 shadow-sm' },
@@ -391,9 +391,6 @@ export default function SmartInpatientAdmissions() {
     renderCardexModal()
   );
 }
-
-
-
 
 
 
