@@ -103,8 +103,7 @@ export default function HospitalAccountingLedgerPage() {
           )
         )
       )
+      )
     )
   );
 }
-
-
