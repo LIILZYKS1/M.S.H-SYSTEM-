@@ -1,6 +1,7 @@
 ﻿'use client';
 import React, { useState, useEffect } from 'react';
 import { createClient } from '@supabase/supabase-js';
+import { SidebarShell } from '@/components/SidebarShell';
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
 export default function CashierAccountsPage() {
   const [queue, setQueue] = useState<any[]>([]);
@@ -11,8 +12,8 @@ export default function CashierAccountsPage() {
   const [loading, setLoading] = useState(false);
 
   const loadBills = async () => {
-    const { data } = await supabase.from('hospital_visits').select('*').in('status', ['accounts', 'discharge']).order('created_at', { ascending: true });
-    if (data) setQueue(data);
+    const { data } = await supabase.from('hospital_visits').select('*').in('status', ['accounts', 'discharge', 'discharged', 'admitted']).order('created_at', { ascending: true });
+    if (data) setQueue(data.filter((v: any) => v.status !== 'admitted' || Number(v.total_amount || 0) > 0));
   };
   useEffect(() => { loadBills(); }, []);
 
@@ -35,7 +36,7 @@ export default function CashierAccountsPage() {
     else { alert(error.message); }
   };
 
-  return React.createElement('div', { style: { padding: '12px 16px', maxWidth: '1440px', margin: '0 auto' } },
+  return React.createElement(SidebarShell, null, React.createElement('div', { style: { padding: '12px 16px', maxWidth: '1440px', margin: '0 auto' } },
     React.createElement('h1', { style: { fontSize: '18px', fontWeight: 800, marginBottom: '10px' } }, 'Accounts, Itemized Cashier & Auto Check-Out (' + queue.length + ' Bills)'),
     React.createElement('div', { style: { display: 'grid', gridTemplateColumns: selected ? '300px 1fr' : '1fr', gap: '12px' } },
       React.createElement('div', { style: { backgroundColor: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '12px' } },
@@ -80,5 +81,6 @@ export default function CashierAccountsPage() {
         )
       )
     )
-  );
+  ));
 }
+
