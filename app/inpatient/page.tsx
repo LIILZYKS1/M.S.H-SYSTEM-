@@ -198,42 +198,6 @@ export default function SmartInpatientAdmissions() {
     }
   };
 
-  const appendNote = async (entry: string) => {
-    if (!selectedPt) return;
-    const stamp = new Date().toLocaleString('en-KE', { dateStyle: 'short', timeStyle: 'short' });
-    const updatedNotes = [selectedPt.nursing_notes, `[${stamp}] ${entry}`].filter(Boolean).join('\n');
-    const { error } = await supabase.from('hospital_visits').update({ nursing_notes: updatedNotes }).eq('id', selectedPt.id);
-    if (!error) await syncSelected({ ...selectedPt, nursing_notes: updatedNotes });
-  };
-
-  const handleAddRoundNote = async () => {
-    if (!roundNote.trim()) return;
-    await appendNote(`WARD ROUND: ${roundNote.trim()}`);
-    setRoundNote('');
-  };
-
-  const handleLogVitals = async () => {
-    if (!vBp && !vTemp && !vPulse && !vSpo2) return;
-    await appendNote(`VITALS: BP ${vBp || '-'} mmHg | Temp ${vTemp || '-'} C | Pulse ${vPulse || '-'} bpm | SpO2 ${vSpo2 || '-'}%`);
-    setVBp(''); setVTemp(''); setVPulse(''); setVSpo2('');
-  };
-
-  const handleLogMar = async () => {
-    if (!marDrug.trim()) return;
-    await appendNote(`MAR DRUG: ${marDrug.trim()} (${marDose.trim() || 'Standard'} - ${marRoute}) - Administered`);
-    setMarDrug(''); setMarDose('');
-  };
-
-  const handleTransferBed = async () => {
-    if (!selectedPt) return;
-    const nextBed = `${trRoom}|${trBed}`;
-    if (occupiedKeys.has(`${trWard}|${nextBed}`)) { alert('That bed is currently occupied.'); return; }
-    const stamp = new Date().toLocaleString('en-KE', { dateStyle: 'short', timeStyle: 'short' });
-    const updatedNotes = [selectedPt.nursing_notes, `[${stamp}] BED TRANSFER: ${selectedPt.ward_name} (${selectedPt.bed_number}) -> ${trWard} (${nextBed})`].filter(Boolean).join('\n');
-    const { error } = await supabase.from('hospital_visits').update({ ward_name: trWard, bed_number: nextBed, nursing_notes: updatedNotes }).eq('id', selectedPt.id);
-    if (!error) await syncSelected({ ...selectedPt, ward_name: trWard, bed_number: nextBed, nursing_notes: updatedNotes });
-  };
-
   const handleAddBedCharge = async () => {
     if (!selectedPt || daysAdd < 1) return;
     const wInfo = WARDS.find((w) => w.name === selectedPt.ward_name) || WARDS[0];
