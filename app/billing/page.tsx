@@ -155,13 +155,7 @@ export default function CashierPatientBillsPage() {
             )
           ),
           h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
-            h('div', { style: { fontSize: '20px', fontWeight: 800, color: '#047857' } }, `Net Payable: KES ${netPayable.toLocaleString()}`),
-            !isPaid(selected) && h('button', { type: 'submit', disabled: saving, style: { backgroundColor: '#14532d', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: '8px', fontSize: '20px', fontWeight: 800, cursor: 'pointer' } }, saving ? 'Finalizing...' : `Finalize & Settle (${backdate})`)
-          )
-        )
       )
     )
-      )
-    )
-  );
+  )
 }
