@@ -473,7 +473,7 @@ export default function SmartInpatientAdmissions() {
       ),
       h('div', { className: 'flex gap-3 text-xs font-bold' },
         h('span', { className: 'px-3 py-1.5 rounded-lg bg-white/15' }, `Occupied: ${admitted.length} / ${totalBeds}`),
-        h('span', { className: 'px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950' }, `Vacant: ${totalBeds - admitted.length}`)
+        h('span', { className: 'px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950' }, 'Vacant: ' + Math.max(0, totalBeds + (~admitted.length + 1)))
       )
     ),
     h('div', { className: 'flex flex-wrap gap-2' },
