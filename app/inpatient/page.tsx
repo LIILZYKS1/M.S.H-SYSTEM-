@@ -201,7 +201,7 @@ export default function SmartInpatientAdmissions() {
 
   const h = React.createElement;
   const totalBeds = WARDS.reduce((s, w) => s + w.rooms.length * w.beds.length, 0);
-  const filteredAdm = admitted.filter((a) => (!filterWard || a.ward_name === filterWard) && (!filterQ || a.patient_name?.toLowerCase().includes(filterQ.toLowerCase()) || a.admission_no?.toLowerCase().includes(filterQ.toLowerCase()));
+  const filteredAdm = admitted.filter((a) => (!filterWard || a.ward_name === filterWard) && (!filterQ || a.patient_name?.toLowerCase().includes(filterQ.toLowerCase()) || a.admission_no?.toLowerCase().includes(filterQ.toLowerCase());
 
   const renderBoard = () => h('div', { className: 'space-y-4' },
     WARDS.map((w) => h('div', { key: w.name, className: 'bg-white border rounded-xl p-4 shadow-sm' },
@@ -391,6 +391,7 @@ export default function SmartInpatientAdmissions() {
     renderCardexModal()
   );
 }
+
 
 
 
