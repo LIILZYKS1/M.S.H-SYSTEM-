@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -37,6 +37,7 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
   const [billQty, setBillQty] = useState(1);
   const [billPrice, setBillPrice] = useState(200);
   const [staffName, setStaffName] = useState('Zaki Abdi');
+  const [staffRole, setStaffRole] = useState('Admin');
 
   useEffect(() => {
     try {
@@ -44,6 +45,7 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed.full_name) setStaffName(parsed.full_name);
+        if (parsed.role) setStaffRole(parsed.role);
       }
       if (localStorage.getItem('msh_nav_collapsed') === '1') {
         setCollapsed(true);
@@ -84,7 +86,20 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
   };
 
   if (pathname === '/login' || pathname === '/') return React.createElement(React.Fragment, null, children);
-  const filtered = NAV_ITEMS.filter((d) => d.name.toLowerCase().includes(search.toLowerCase()));
+    const allowedHrefs = (() => {
+    const r = (staffRole || '').toLowerCase();
+    if (!r || r.includes('admin') || r.includes('director') || r.includes('super') || r.includes('ict') || r.includes('manager')) return NAV_ITEMS.map((n) => n.href);
+    if (r.includes('doctor') || r.includes('consultant') || r.includes('clinical') || r.includes('medical')) return ['/staff', '/queue', '/triage', '/emr', '/lab', '/radiology', '/procedures', '/pharmacy', '/inpatient', '/records', '/discharge'];
+    if (r.includes('nurse') || r.includes('midwife')) return ['/staff', '/queue', '/triage', '/procedures', '/inpatient', '/discharge', '/ambulance'];
+    if (r.includes('lab')) return ['/queue', '/lab', '/stock'];
+    if (r.includes('radio') || r.includes('imaging')) return ['/queue', '/radiology', '/stock'];
+    if (r.includes('pharm')) return ['/queue', '/pharmacy', '/stock'];
+    if (r.includes('cash') || r.includes('account') || r.includes('bill')) return ['/queue', '/accounts', '/etims', '/records', '/discharge'];
+    return ['/staff', '/queue', '/records', '/discharge', '/ambulance'];
+  })();
+  const roleNav = NAV_ITEMS.filter((d) => allowedHrefs.includes(d.href));
+  const isAllowedRoute = allowedHrefs.includes(pathname) || pathname === '/dashboard' || pathname === '/patients';
+  const filtered = roleNav.filter((d) => d.name.toLowerCase().includes(search.toLowerCase()));
   const currentNav = NAV_ITEMS.find((d) => d.href === pathname);
   return React.createElement('div', {
     style: {
@@ -290,7 +305,9 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
         React.createElement('button', { type: 'submit', style: { width: '100%', background: 'linear-gradient(135deg, #065f46 0%, #ea580c 100%)', color: '#ffffff', padding: '11px', borderRadius: '9px', border: 'none', fontWeight: 800, fontSize: '13px', cursor: 'pointer' } }, 'Add KES ' + (Number(billQty || 1) * Number(billPrice || 0)).toLocaleString() + ' to Patient Bill')
       )
     ),
-    React.createElement('main', { style: { flex: 1, overflowX: 'hidden', width: '100%' } }, children)
+    React.createElement('main', { style: { flex: 1, overflowX: 'hidden', width: '100%' } }, isAllowedRoute ? children : React.createElement('div', { style: { maxWidth: '520px', margin: '60px auto', backgroundColor: '#ffffff', border: '1px solid #fecaca', borderRadius: '14px', padding: '24px', textAlign: 'center', boxShadow: '0 6px 20px rgba(0,0,0,0.06)' } }, React.createElement('h2', { style: { color: '#991b1b', margin: '0 0 8px 0', fontSize: '18px' } }, 'Access Restricted'), React.createElement('p', { style: { color: '#475569', fontSize: '13px', marginBottom: '16px' } }, 'Your role (' + staffRole + ') does not have permission to view this department.'), React.createElement('button', { type: 'button', onClick: () => router.push(allowedHrefs[0] || '/staff'), style: { backgroundColor: '#14532d', color: '#ffffff', border: 'none', padding: '10px 18px', borderRadius: '8px', fontWeight: 700, cursor: 'pointer' } }, 'Go to My Workspace')))
   );
 }
 export default SidebarShell;
+
+
