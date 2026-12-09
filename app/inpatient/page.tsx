@@ -198,66 +198,6 @@ export default function SmartInpatientAdmissions() {
     }
   };
 
-  const handleAddBedCharge = async () => {
-    if (!selectedPt || daysAdd < 1) return;
-    const wInfo = WARDS.find((w) => w.name === selectedPt.ward_name) || WARDS[0];
-    const amt = wInfo.rate * daysAdd;
-    const prevBill = Array.isArray(selectedPt.itemized_bill) ? selectedPt.itemized_bill : [];
-    const nextBill = [...prevBill, { dept: 'Inpatient', item: `Daily Ward Bed x${daysAdd} (${selectedPt.ward_name})`, qty: daysAdd, price: wInfo.rate }];
-    const nextTotal = Number(selectedPt.total_amount || 0) + amt;
-    const { error } = await supabase.from('hospital_visits').update({ itemized_bill: nextBill, total_amount: nextTotal }).eq('id', selectedPt.id);
-    if (!error) { setDaysAdd(0); await syncSelected({ ...selectedPt, itemized_bill: nextBill, total_amount: nextTotal }); }
-  };
-
-  const printDischargeSummary = (pt: any, finalDiag: string, meds: string, followUp: string) => {
-    const win = window.open('', '_blank', 'width=820,height=920');
-    if (!win) return;
-    const doc = win.document;
-    doc.title = 'MSH Discharge Summary - ' + (pt.patient_name || '');
-    const style = doc.createElement('style');
-    style.textContent = 'body{font-family:Segoe UI,Arial,sans-serif;padding:28px;color:#111}h1{color:#14532d;margin:0}h3{border-bottom:1px solid #cbd5e1;padding-bottom:4px;color:#14532d}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0;font-size:13px}.box{border:1px solid #cbd5e1;padding:10px;border-radius:6px;margin-bottom:12px;font-size:13px;white-space:pre-wrap}';
-    doc.head.appendChild(style);
-    const addEl = (tag: string, txt: string, cls?: string) => {
-      const el = doc.createElement(tag);
-      if (cls) el.className = cls;
-      el.textContent = txt;
-      doc.body.appendChild(el);
-      return el;
-    };
-    addEl('h1', 'MWINGI SPECIALIST HOSPITAL');
-    addEl('div', 'INPATIENT DISCHARGE SUMMARY & CLINICAL CARDEX');
-    const g = addEl('div', '', 'grid');
-    [`Patient: ${pt.patient_name}`, `IP / Patient No: ${pt.admission_no || '-'} / ${pt.patient_no || '-'}`, `Ward / Bed: ${pt.ward_name || '-'} (${pt.bed_number || '-'})`, `Payer: ${pt.payment_mode || '-'}`, `Date: ${new Date().toLocaleDateString('en-KE')}`, `Interim Bill: KES ${Number(pt.total_amount || 0).toLocaleString()}`].forEach((line) => {
-      const item = doc.createElement('div');
-      item.textContent = line;
-      g.appendChild(item);
-    });
-    addEl('h3', 'Final Discharge Diagnosis');
-    addEl('div', finalDiag || pt.diagnosis || 'N/A', 'box');
-    addEl('h3', 'Discharge Medications & Instructions');
-    addEl('div', meds || 'Continue prescribed outpatient medications.', 'box');
-    addEl('h3', 'Follow-Up Review');
-    addEl('div', followUp || 'Review at MSH Outpatient Clinic in 2 weeks.', 'box');
-    addEl('h3', 'Inpatient Clinical & Nursing Summary');
-    addEl('div', pt.nursing_notes || 'No notes recorded.', 'box');
-    win.focus();
-    win.print();
-  };
-
-  const handleDischarge = async () => {
-    if (!selectedPt) return;
-    const finalDiag = disDiag.trim() || selectedPt.diagnosis || 'Discharged';
-    const stamp = new Date().toLocaleString('en-KE', { dateStyle: 'short', timeStyle: 'short' });
-    const summaryLog = `[${stamp}] DISCHARGED | Final Dx: ${finalDiag} | Meds: ${disMeds || 'None'} | Follow-Up: ${disFollowUp || 'OPD'}`;
-    const updatedNotes = [selectedPt.nursing_notes, summaryLog].filter(Boolean).join('\n');
-    const { error } = await supabase.from('hospital_visits').update({ status: 'discharged', diagnosis: finalDiag, nursing_notes: updatedNotes }).eq('id', selectedPt.id);
-    if (!error) {
-      printDischargeSummary({ ...selectedPt, nursing_notes: updatedNotes }, finalDiag, disMeds, disFollowUp);
-      setSelectedPt(null); setDisDiag(''); setDisMeds(''); setDisFollowUp('');
-      loadAll();
-    }
-  };
-
   const h = React.createElement;
   const totalBeds = WARDS.reduce((s, w) => s + w.rooms.length * w.beds.length, 0);
   const filteredAdm = admitted.filter((a) => (!filterWard || a.ward_name === filterWard) && (!filterQ || a.patient_name?.toLowerCase().includes(filterQ.toLowerCase()) || a.admission_no?.toLowerCase().includes(filterQ.toLowerCase())));
