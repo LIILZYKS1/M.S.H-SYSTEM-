@@ -106,7 +106,7 @@ export default function CashierPatientBillsPage() {
           : filteredBills.map((v) => {
               const qDate = (v.created_at || '').slice(0, 10);
               const ipd = isInpatient(v);
-              return h('div', { key: v.id, onClick: () => { setSelected(v); setPayMethod(v.payment_mode || 'M-Pesa'); setBackdate(new Date().toISOString().slice(0, 10); }, style: { padding: '10px', borderRadius: '8px', cursor: 'pointer', marginBottom: '7px', border: selected?.id === v.id ? '2px solid #047857' : '1px solid #e2e8f0', backgroundColor: selected?.id === v.id ? '#ecfdf5' : '#f8fafc' } },
+              return h('div', { key: v.id, onClick: () => { setSelected(v, setPayMethod(v.payment_mode || 'M-Pesa', setBackdate(new Date().toISOString().slice(0, 10, }, style: { padding: '10px', borderRadius: '8px', cursor: 'pointer', marginBottom: '7px', border: selected?.id === v.id ? '2px solid #047857' : '1px solid #e2e8f0', backgroundColor: selected?.id === v.id ? '#ecfdf5' : '#f8fafc' } },
                 h('div', { style: { display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '20px' } },
                   h('span', null, v.patient_name),
                   h('span', { style: { fontSize: '20px', padding: '2px 6px', borderRadius: '5px', backgroundColor: ipd ? '#fef3c7' : '#e0f2fe', color: ipd ? '#92400e' : '#075985' } }, ipd ? 'INPATIENT' : 'OUTPATIENT')
